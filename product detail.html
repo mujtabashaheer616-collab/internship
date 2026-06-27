@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Details</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Navbar -->
+    <div class="navbar">
+        <h2 class="logo">My Shop</h2>
+
+        <div class="menu">
+            <a href="index.html">Home</a>
+            <a href="products.html">Shop</a>
+            <a href="about.html">About</a>
+            <a href="contact.html">Contact</a>
+        </div>
+
+        <input type="text" placeholder="Search products..." class="search-box">
+
+        <div class="cart">
+            <a href="cart.html" style="color:white;text-decoration:none;">
+                🛒 Cart: <span id="cart-count">0</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Product Details -->
+    <section class="product-detail">
+        <img id="product-image" src="https://picsum.photos/400/300" alt="Product">
+        <h2 id="product-name"></h2>
+        <p id="product-price"></p>
+
+        <p>This is a high quality product with amazing features.</p>
+
+        <label>Select Size:</label>
+        <select>
+            <option>Small</option>
+            <option>Medium</option>
+            <option>Large</option>
+        </select>
+
+        <br><br>
+
+        <button onclick="addToCart()">Add to Cart</button>
+    </section>
+
+    <!-- Related Products -->
+    <h2 class="page-title">Related Products</h2>
+
+    <div class="products">
+
+        <div class="product-card">
+            <h4>Product 2</h4>
+            <p>Rs 1500</p>
+        </div>
+
+        <div class="product-card">
+            <h4>Product 3</h4>
+            <p>Rs 2000</p>
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>© 2026 My Shop | All Rights Reserved</p>
+    </footer>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const product = params.get("product");
+
+        const name = document.getElementById("product-name");
+        const price = document.getElementById("product-price");
+
+        if(product == "1"){
+            name.innerText = "Product 1";
+            price.innerText = "Price: Rs 1000";
+        }
+        else if(product == "2"){
+            name.innerText = "Product 2";
+            price.innerText = "Price: Rs 1500";
+        }
+        else if(product == "3"){
+            name.innerText = "Product 3";
+            price.innerText = "Price: Rs 2000";
+        }
+        else if(product == "4"){
+            name.innerText = "Product 4";
+            price.innerText = "Price: Rs 2500";
+        }
+        else if(product == "5"){
+            name.innerText = "Product 5";
+            price.innerText = "Price: Rs 3000";
+        }
+        else if(product == "6"){
+            name.innerText = "Product 6";
+            price.innerText = "Price: Rs 3500";
+        }
+
+        let count = localStorage.getItem("cartCount");
+
+        if(count === null){
+            count = 0;
+        } else {
+            count = parseInt(count);
+        }
+
+        document.getElementById("cart-count").innerText = count;
+
+        function addToCart(){
+
+            let cart = JSON.parse(localStorage.getItem("cartItems")) || [];
+
+            let productData = {
+                name: document.getElementById("product-name").innerText,
+                price: parseInt(
+                    document.getElementById("product-price")
+                    .innerText.replace("Price: Rs ","")
+                )
+            };
+
+            cart.push(productData);
+            localStorage.setItem("cartItems", JSON.stringify(cart));
+
+            count++;
+            localStorage.setItem("cartCount", count);
+            document.getElementById("cart-count").innerText = count;
+
+            alert("Product added to cart!");
+        }
+    </script>
+
+</body>
+</html>

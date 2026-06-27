@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Shop</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Navbar -->
+    <div class="navbar">
+        <h2 class="logo">My Shop</h2>
+
+        <input type="text" placeholder="Search products..." class="search-box">
+
+        <div class="menu">
+            <a href="#">Home</a>
+            <a href="#">Shop</a>
+            <a href="about.html">About</a>
+            <a href="contact.html">Contact</a>
+        </div>
+
+        <div class="cart">🛒 Cart: <span id="cart-count">0</span></div>
+    </div>
+
+    <!-- Hero -->
+    <div class="hero">
+        <h1>Welcome to My Shop</h1>
+        <p>Best products at best prices</p>
+        <a href="products.html">
+    <button>Shop Now</button>
+</a>
+    </div>
+
+    <!-- Products -->
+    <div class="products">
+
+        <div class="product">
+            <img src="https://via.placeholder.com/300" alt="">
+            <h3>Product 1</h3>
+            <p class="price">Rs 1000</p>
+            <p>⭐⭐⭐⭐☆</p>
+            <button onclick="addToCart()">Add to Cart</button>
+        </div>
+
+        <div class="product">
+            <img src="https://via.placeholder.com/300" alt="">
+            <h3>Product 2</h3>
+            <p class="price">Rs 1500</p>
+            <p>⭐⭐⭐⭐⭐</p>
+            <button onclick="addToCart()">Add to Cart</button>
+        </div>
+
+        <div class="product">
+            <img src="https://via.placeholder.com/300" alt="">
+            <h3>Product 3</h3>
+            <p class="price">Rs 2000</p>
+            <p>⭐⭐⭐⭐☆</p>
+            <button onclick="addToCart()">Add to Cart</button>
+        </div>
+
+    </div>
+
+    <section class="categories">
+    <h2>Featured Categories</h2>
+
+    <div class="category-container">
+        <div class="category-card">
+            <h3>Electronics</h3>
+        </div>
+
+        <div class="category-card">
+            <h3>Fashion</h3>
+        </div>
+
+        <div class="category-card">
+            <h3>Accessories</h3>
+        </div>
+    </div>
+</section>
+
+    <!-- Footer -->
+    <div class="footer">
+        <p>© 2026 My Shop | All Rights Reserved</p>
+    </div>
+
+</div>
+
+<script>
+let count = localStorage.getItem("cartCount");
+
+if(count === null){
+    count = 0;
+}else{
+    count = parseInt(count);
+}
+
+document.getElementById("cart-count").innerText = count;
+
+function addToCart(){
+    count++;
+    localStorage.setItem("cartCount", count);
+    document.getElementById("cart-count").innerText = count;
+    alert("Product added to cart!");
+}
+</script>
+</body>
+</html>

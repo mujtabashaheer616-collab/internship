@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Checkout</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="navbar">
+    <h2 class="logo">My Shop</h2>
+</div>
+
+<div class="product-detail">
+
+    <h2>Checkout</h2>
+
+    <input type="text" placeholder="Full Name"><br><br>
+
+    <input type="text" placeholder="Address"><br><br>
+
+    <input type="text" placeholder="Phone Number"><br><br>
+
+    <button onclick="placeOrder()">Place Order</button>
+
+</div>
+
+<script>
+function placeOrder(){
+
+    localStorage.removeItem("cartItems");
+    localStorage.removeItem("cartCount");
+
+    window.location.href="success.html";
+}
+</script>
+
+</body>
+</html>

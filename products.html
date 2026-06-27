@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Products - My Shop</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Navbar -->
+    <div class="navbar">
+        <h2 class="logo">My Shop</h2>
+
+        <div class="menu">
+            <a href="index.html">Home</a>
+            <a href="products.html">Shop</a>
+            <a href="about.html">About</a>
+            <a href="contact.html">Contact</a>
+        </div>
+
+        <input type="text" placeholder="Search products..." class="search-box">
+
+        <div class="cart">
+            <a href="cart.html" style="color:white;text-decoration:none;">
+                🛒 Cart: <span id="cart-count">0</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Page Title -->
+    <h2 class="page-title">Our Products</h2>
+
+    <!-- Products -->
+    <section class="products-grid">
+
+        <div class="product-card">
+            <img src="https://picsum.photos/200/150" alt="Product">
+            <h3>Product 1</h3>
+            <p>Rs 1000</p>
+            <a class="buy-btn" href="product-details.html?product=1">Buy Now</a>
+        </div>
+
+        <div class="product-card">
+            <img src="https://picsum.photos/200/150" alt="Product">         
+            <h3>Product 2</h3>
+            <p>Rs 1500</p>
+            <a class="buy-btn" href="product-details.html?product=2">Buy Now</a>
+        </div>
+
+        <div class="product-card">
+            <img src="https://picsum.photos/200/150" alt="Product">
+            <h3>Product 3</h3>
+            <p>Rs 2000</p>
+            <a class="buy-btn" href="product-details.html?product=3">Buy Now</a>
+        </div>
+
+        <div class="product-card">
+            <img src="https://picsum.photos/200/150" alt="Product">
+            <h3>Product 4</h3>
+            <p>Rs 2500</p>
+            <a class="buy-btn" href="product-details.html?product=4">Buy Now</a>
+        </div>
+
+        <div class="product-card">
+            <img src="https://picsum.photos/200/150" alt="Product">
+            <h3>Product 5</h3>
+            <p>Rs 3000</p>
+            <a class="buy-btn" href="product-details.html?product=5">Buy Now</a>
+        </div>
+
+        <div class="product-card">
+            <img src="https://picsum.photos/200/150" alt="Product">
+            <h3>Product 6</h3>
+            <p>Rs 3500</p>
+            <a class="buy-btn" href="product-details.html?product=6">Buy Now</a>
+        </div>
+
+    </section>
+
+    <!-- Load More -->
+    <div class="load-more">
+        <button onclick="loadMoreProducts()">Load More</button>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>© 2026 My Shop | All Rights Reserved</p>
+    </footer>
+
+    <!-- Cart Count Script -->
+    <script>
+        let count = localStorage.getItem("cartCount");
+
+        if (count === null) {
+            count = 0;
+        } else {
+            count = parseInt(count);
+        }
+
+        document.getElementById("cart-count").innerText = count;
+    function loadMoreProducts(){
+
+    let productsSection = document.querySelector(".products-grid");
+
+    productsSection.innerHTML += `
+
+    <div class="product-card">
+        <img src="https://picsum.photos/200?random=7">
+        <h3>Product 7</h3>
+        <p>Rs 4000</p>
+        <a class="buy-btn" href="product-details.html?product=1">Buy Now</a>
+    </div>
+
+    <div class="product-card">
+        <img src="https://picsum.photos/200?random=8">
+        <h3>Product 8</h3>
+        <p>Rs 4500</p>
+        <a class="buy-btn" href="product-details.html?product=1">Buy Now</a>
+    </div>
+
+    `;
+
+}
+    </script>
+
+</body>
+</html>

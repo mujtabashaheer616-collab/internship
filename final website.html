@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ShopZone - Electronics & Sports</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* Sub-filter chips */
+    .sub-filter-group { display:inline-flex; gap:6px; flex-wrap:wrap; align-items:center; margin-left:8px; }
+    .filter-btn.sub { background:#f0f4ff; color:#3a5bd9; border:1px solid #3a5bd9; font-size:0.78rem; padding:4px 12px; border-radius:20px; cursor:pointer; transition:all .2s; }
+    .filter-btn.sub:hover, .filter-btn.sub.active { background:#3a5bd9; color:#fff; }
+    /* cart-emoji */
+    .cart-emoji { font-size:1.4rem; min-width:28px; }
+    .cart-item { display:flex; gap:10px; align-items:center; padding:10px 0; border-bottom:1px solid #eee; }
+    .cart-item-info { flex:1; }
+    .cart-item-name { font-size:.9rem; font-weight:600; }
+    .cart-item-price { font-size:.82rem; color:#666; }
+    .remove-btn { background:none; border:none; cursor:pointer; font-size:1rem; color:#c00; }
+    .empty-cart { text-align:center; padding:1.5rem; color:#999; }
+    /* checkout total */
+    .checkout-total { font-weight:700; margin-top:8px; font-size:1.05rem; border-top:1px solid #eee; padding-top:8px; }
+    /* product old price */
+    .product-old-price { font-size:.82rem; color:#aaa; text-decoration:line-through; }
+    /* review item in modal */
+    .review-item { padding:8px 0; border-bottom:1px solid #f0f0f0; }
+    .review-item p { margin:2px 0 0; font-size:.88rem; color:#555; }
+    /* modal old price */
+    .modal-old-price { font-size:.9rem; color:#aaa; text-decoration:line-through; margin-top:-8px; }
+    /* Bigger product image */
+    .product-img { font-size: 5rem !important; height: 130px !important; display:flex; align-items:center; justify-content:center; }
+    .product-card { overflow: hidden; }
+
+    /* ── AUTH BUTTONS in header ── */
+    .auth-btns { display:flex; gap:8px; align-items:center; }
+    .btn-login { background:transparent; border:2px solid #3a5bd9; color:#3a5bd9; padding:6px 16px; border-radius:20px; font-size:.85rem; font-weight:600; cursor:pointer; transition:all .2s; }
+    .btn-login:hover { background:#3a5bd9; color:#fff; }
+    .btn-register { background:#3a5bd9; border:2px solid #3a5bd9; color:#fff; padding:6px 16px; border-radius:20px; font-size:.85rem; font-weight:600; cursor:pointer; transition:all .2s; }
+    .btn-register:hover { background:#2244bb; border-color:#2244bb; }
+    .user-menu { display:flex; align-items:center; gap:10px; }
+    .user-avatar { width:34px; height:34px; border-radius:50%; background:#3a5bd9; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:.95rem; cursor:pointer; }
+    .user-name { font-size:.88rem; font-weight:600; color:#222; }
+    .btn-logout { background:none; border:none; color:#c00; font-size:.82rem; cursor:pointer; font-weight:600; padding:4px 8px; border-radius:8px; }
+    .btn-logout:hover { background:#fff0f0; }
+
+    /* ── AUTH MODAL ── */
+    .auth-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:9999; align-items:center; justify-content:center; }
+    .auth-overlay.open { display:flex; }
+    .auth-box { background:#fff; border-radius:18px; padding:38px 36px 30px; width:100%; max-width:420px; box-shadow:0 20px 60px rgba(0,0,0,.18); position:relative; animation:slideUp .28s ease; }
+    @keyframes slideUp { from{transform:translateY(30px);opacity:0} to{transform:translateY(0);opacity:1} }
+    .auth-box h2 { margin:0 0 6px; font-size:1.55rem; color:#1a1a2e; }
+    .auth-box p.auth-sub { margin:0 0 24px; color:#888; font-size:.9rem; }
+    .auth-close { position:absolute; top:14px; right:18px; background:none; border:none; font-size:1.4rem; cursor:pointer; color:#aaa; line-height:1; }
+    .auth-close:hover { color:#333; }
+    .auth-tabs { display:flex; gap:0; margin-bottom:26px; border-bottom:2px solid #eee; }
+    .auth-tab { flex:1; padding:10px; text-align:center; font-weight:600; font-size:.95rem; cursor:pointer; color:#aaa; border-bottom:3px solid transparent; margin-bottom:-2px; transition:all .2s; }
+    .auth-tab.active { color:#3a5bd9; border-bottom-color:#3a5bd9; }
+    .auth-field { margin-bottom:16px; }
+    .auth-field label { display:block; font-size:.82rem; font-weight:600; color:#555; margin-bottom:5px; }
+    .auth-field input { width:100%; padding:10px 14px; border:1.5px solid #ddd; border-radius:10px; font-size:.95rem; box-sizing:border-box; transition:border .2s; outline:none; }
+    .auth-field input:focus { border-color:#3a5bd9; }
+    .auth-field .pw-wrap { position:relative; }
+    .auth-field .pw-wrap input { padding-right:42px; }
+    .pw-toggle { position:absolute; right:12px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; font-size:1rem; color:#aaa; }
+    .auth-error { color:#c00; font-size:.82rem; margin:-8px 0 10px; display:none; }
+    .auth-error.show { display:block; }
+    .auth-submit { width:100%; padding:12px; background:#3a5bd9; color:#fff; border:none; border-radius:12px; font-size:1rem; font-weight:700; cursor:pointer; margin-top:6px; transition:background .2s; }
+    .auth-submit:hover { background:#2244bb; }
+    .auth-switch { text-align:center; margin-top:16px; font-size:.87rem; color:#777; }
+    .auth-switch a { color:#3a5bd9; font-weight:600; cursor:pointer; text-decoration:none; }
+    .auth-switch a:hover { text-decoration:underline; }
+    .auth-divider { display:flex; align-items:center; gap:10px; margin:16px 0; color:#bbb; font-size:.82rem; }
+    .auth-divider::before,.auth-divider::after { content:''; flex:1; height:1px; background:#eee; }
+    .strength-bar { height:4px; border-radius:4px; margin-top:6px; background:#eee; overflow:hidden; }
+    .strength-fill { height:100%; width:0; border-radius:4px; transition:width .3s, background .3s; }
+    .strength-label { font-size:.75rem; color:#888; margin-top:3px; }
+    .success-tick { text-align:center; padding:10px 0 6px; }
+    .success-tick .tick { font-size:3rem; display:block; }
+    .success-tick p { color:#555; margin:8px 0 0; font-size:.95rem; }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">Shop<span>Zone</span></div>
+    <nav class="nav">
+      <a class="nav-link active" onclick="scrollToSec('home')">Home</a>
+      <a class="nav-link" onclick="scrollToSec('products')">Products</a>
+      <a class="nav-link" onclick="filterProducts('electronics'); scrollToSec('products')">Electronics</a>
+      <a class="nav-link" onclick="filterProducts('sports'); scrollToSec('products')">Sports</a>
+      <a class="nav-link" onclick="filterProducts('clothes'); scrollToSec('products')">Clothes</a>
+      <a class="nav-link" onclick="filterProducts('pets'); scrollToSec('products')">Pet Shop</a>
+      <a class="nav-link" onclick="filterProducts('accessories'); scrollToSec('products')">PC Accessories</a>
+      <a class="nav-link" onclick="filterProducts('tools'); scrollToSec('products')">Tools</a>
+      <a class="nav-link" onclick="scrollToSec('reviews')">Reviews</a>
+    </nav>
+    <div class="header-actions">
+      <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="Search products..." />
+        <button onclick="searchProducts()">🔍</button>
+      </div>
+      <div class="cart-icon" onclick="toggleCart()">🛒 <span id="cartCount">0</span></div>
+      <div id="authArea">
+        <div class="auth-btns">
+          <button class="btn-login" onclick="openAuth('login')">Login</button>
+          <button class="btn-register" onclick="openAuth('register')">Register</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-content">
+    <p class="hero-tag">New Arrivals 2025</p>
+    <h1>Level Up Your<br/><span>Lifestyle</span></h1>
+    <p class="hero-sub">Top Electronics & Sports Gear — Delivered Fast Across Pakistan</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="filterProducts('electronics'); scrollToSec('products')">Shop Electronics</button>
+      <button class="btn-outline" onclick="filterProducts('sports'); scrollToSec('products')">Shop Sports</button>
+      <button class="btn-outline" onclick="filterProducts('clothes'); scrollToSec('products')">Shop Clothes</button>
+      <button class="btn-outline" onclick="filterProducts('pets'); scrollToSec('products')">Pet Shop</button>
+      <button class="btn-outline" onclick="filterProducts('accessories'); scrollToSec('products')">PC Accessories</button>
+      <button class="btn-outline" onclick="filterProducts('tools'); scrollToSec('products')">Machinery Tools</button>
+    </div>
+  </div>
+  <div class="hero-img">🏆</div>
+</section>
+
+<!-- CATEGORIES -->
+<section class="categories">
+  <div class="cat-card" onclick="filterProducts('electronics'); scrollToSec('products')">
+    <div class="cat-icon">💻</div>
+    <h3>Electronics</h3>
+    <p>Phones, Laptops, Audio & More</p>
+  </div>
+  <div class="cat-card" onclick="filterProducts('sports'); scrollToSec('products')">
+    <div class="cat-icon">⚽</div>
+    <h3>Sports</h3>
+    <p>Gear, Clothing, Equipment</p>
+  </div>
+  <div class="cat-card" onclick="filterProducts('clothes'); scrollToSec('products')">
+    <div class="cat-icon">👗</div>
+    <h3>Clothes</h3>
+    <p>Men, Women, Kids Fashion</p>
+  </div>
+  <div class="cat-card" onclick="filterProducts('pets'); scrollToSec('products')">
+    <div class="cat-icon">🐾</div>
+    <h3>Pet Shop</h3>
+    <p>Animals, Food, Accessories</p>
+  </div>
+  <div class="cat-card" onclick="filterProducts('all'); scrollToSec('products')">
+    <div class="cat-icon">🛍️</div>
+    <h3>All Products</h3>
+    <p>Browse Everything</p>
+  </div>
+  <div class="cat-card" onclick="filterProducts('accessories'); scrollToSec('products')">
+    <div class="cat-icon">🖱️</div>
+    <h3>PC Accessories</h3>
+    <p>Keyboards, Mice, Monitors & More</p>
+  </div>
+  <div class="cat-card" onclick="filterProducts('tools'); scrollToSec('products')">
+    <div class="cat-icon">🔧</div>
+    <h3>Machinery Tools</h3>
+    <p>Power Tools, Hand Tools & Equipment</p>
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section class="products-section" id="products">
+  <h2 class="section-title">Featured Products</h2>
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="filterProducts('all', event)">All</button>
+    <button class="filter-btn" onclick="filterProducts('electronics', event)">Electronics</button>
+    <button class="filter-btn" onclick="filterProducts('sports', event)">Sports</button>
+    <button class="filter-btn" onclick="filterProducts('clothes', event)">Clothes</button>
+    <button class="filter-btn" onclick="filterProducts('pets', event)">Pet Shop</button>
+    <button class="filter-btn" onclick="filterProducts('accessories', event)">PC Accessories</button>
+    <button class="filter-btn" onclick="filterProducts('tools', event)">Machinery Tools</button>
+    <!-- Clothes Sub-filters -->
+    <span class="sub-filter-group" id="clothesSubFilters" style="display:none">
+      <button class="filter-btn sub" onclick="filterProducts('clothes-men', event)">Men</button>
+      <button class="filter-btn sub" onclick="filterProducts('clothes-women', event)">Women</button>
+      <button class="filter-btn sub" onclick="filterProducts('clothes-kids', event)">Kids</button>
+    </span>
+    <!-- Pets Sub-filters -->
+    <span class="sub-filter-group" id="petsSubFilters" style="display:none">
+      <button class="filter-btn sub" onclick="filterProducts('pets-dogs', event)">Dogs</button>
+      <button class="filter-btn sub" onclick="filterProducts('pets-cats', event)">Cats</button>
+      <button class="filter-btn sub" onclick="filterProducts('pets-birds', event)">Birds</button>
+      <button class="filter-btn sub" onclick="filterProducts('pets-fish', event)">Fish</button>
+    </span>
+    <!-- PC Accessories Sub-filters -->
+    <span class="sub-filter-group" id="accessoriesSubFilters" style="display:none">
+      <button class="filter-btn sub" onclick="filterProducts('acc-input', event)">Input Devices</button>
+      <button class="filter-btn sub" onclick="filterProducts('acc-display', event)">Displays</button>
+      <button class="filter-btn sub" onclick="filterProducts('acc-storage', event)">Storage</button>
+      <button class="filter-btn sub" onclick="filterProducts('acc-networking', event)">Networking</button>
+    </span>
+    <!-- Tools Sub-filters -->
+    <span class="sub-filter-group" id="toolsSubFilters" style="display:none">
+      <button class="filter-btn sub" onclick="filterProducts('tools-power', event)">Power Tools</button>
+      <button class="filter-btn sub" onclick="filterProducts('tools-hand', event)">Hand Tools</button>
+      <button class="filter-btn sub" onclick="filterProducts('tools-measure', event)">Measuring</button>
+    </span>
+  </div>
+  <div class="product-grid" id="productGrid"></div>
+  <div class="pagination">
+    <button class="btn-primary" id="loadMoreBtn" onclick="loadMore()">Load More Products</button>
+  </div>
+</section>
+
+<!-- PRODUCT DETAIL MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal()">
+  <div class="modal" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-body">
+      <div class="modal-img" id="modalImg"></div>
+      <div class="modal-info">
+        <span class="modal-badge" id="modalBadge"></span>
+        <h2 id="modalName"></h2>
+        <div class="modal-price" id="modalPrice"></div>
+        <div class="modal-old-price" id="modalOldPrice"></div>
+        <p class="modal-desc" id="modalDesc"></p>
+        <div class="modal-size" id="modalSizeWrap">
+          <label>Size / Variant:</label>
+          <select id="sizeSelect"></select>
+        </div>
+        <div class="modal-qty">
+          <label>Quantity:</label>
+          <div class="qty-ctrl">
+            <button onclick="changeQty(-1)">−</button>
+            <span id="qtyDisplay">1</span>
+            <button onclick="changeQty(1)">+</button>
+          </div>
+        </div>
+        <div class="modal-rating" id="modalRating"></div>
+        <button class="btn-primary add-cart-btn" onclick="addToCartFromModal()">🛒 Add to Cart</button>
+        <button class="wishlist-btn">♡ Save to Wishlist</button>
+      </div>
+    </div>
+    <div class="modal-reviews">
+      <h3>Customer Reviews</h3>
+      <div id="modalReviews"></div>
+    </div>
+  </div>
+</div>
+
+<!-- CART SIDEBAR -->
+<div class="cart-sidebar" id="cartSidebar">
+  <div class="cart-header">
+    <h3>🛒 Your Cart</h3>
+    <button onclick="toggleCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="cart-total">Total: <strong id="cartTotal">PKR 0</strong></div>
+  <button class="btn-primary checkout-btn" onclick="openCheckout()">Checkout →</button>
+</div>
+
+<!-- CHECKOUT MODAL -->
+<div class="checkout-overlay" id="checkoutOverlay">
+  <div class="checkout-box" id="checkoutBox">
+    <button class="modal-close" onclick="closeCheckout()">✕</button>
+    <h2>Place Order</h2>
+    <div class="checkout-summary" id="checkoutSummary"></div>
+    <div class="form-group">
+      <label>Full Name</label>
+      <input type="text" id="cName" placeholder="e.g. Ali Hassan" />
+    </div>
+    <div class="form-group">
+      <label>Phone Number</label>
+      <input type="text" id="cPhone" placeholder="+92 300 0000000" />
+    </div>
+    <div class="form-group">
+      <label>City</label>
+      <select id="cCity">
+        <option>Lahore</option><option>Karachi</option><option>Islamabad</option>
+        <option>Rawalpindi</option><option>Faisalabad</option><option>Multan</option>
+        <option>Peshawar</option><option>Wah Cantt</option><option>Other</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Delivery Address</label>
+      <textarea id="cAddress" placeholder="Street address, area..."></textarea>
+    </div>
+    <div class="form-group">
+      <label>Payment Method</label>
+      <select id="cPayment">
+        <option>Cash on Delivery (COD)</option>
+        <option>JazzCash</option>
+        <option>EasyPaisa</option>
+        <option>Bank Transfer</option>
+      </select>
+    </div>
+    <button class="btn-primary" style="width:100%" onclick="placeOrder()">✅ Confirm Order</button>
+  </div>
+</div>
+
+<!-- REVIEWS -->
+<section class="reviews-section" id="reviews">
+  <h2 class="section-title">What Customers Say</h2>
+  <div class="reviews-grid">
+    <div class="review-card"><div class="stars">★★★★★</div><p>"Absolutely love my new headphones! Superb sound quality."</p><span>— Ali Hassan, Lahore</span></div>
+    <div class="review-card"><div class="stars">★★★★★</div><p>"Sports gear arrived quickly, great quality football."</p><span>— Sara Khan, Karachi</span></div>
+    <div class="review-card"><div class="stars">★★★★☆</div><p>"Laptop battery life is amazing. Very happy with purchase."</p><span>— Usman Malik, Islamabad</span></div>
+    <div class="review-card"><div class="stars">★★★★★</div><p>"Best cricket bat I've ever used. Highly recommend ShopZone!"</p><span>— Bilal Ahmed, Peshawar</span></div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="logo">Shop<span>Zone</span></div>
+      <p>Your one-stop shop for Electronics & Sports gear in Pakistan.</p>
+    </div>
+    <div class="footer-links">
+      <h4>Quick Links</h4>
+      <a href="#">Home</a><a href="#">Electronics</a><a href="#">Sports</a><a href="#">About Us</a><a href="#">Contact</a>
+    </div>
+    <div class="footer-links">
+      <h4>Support</h4>
+      <a href="#">FAQ</a><a href="#">Returns</a><a href="#">Shipping Policy</a><a href="#">Privacy Policy</a>
+    </div>
+    <div class="footer-contact">
+      <h4>Contact</h4>
+      <p>📧 support@shopzone.pk</p>
+      <p>📞 +92 3241726728</p>
+      <p>📍 taxila, Pakistan</p>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2025 ShopZone. All rights reserved.</div>
+</footer>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ── AUTH MODAL ── -->
+<div class="auth-overlay" id="authOverlay">
+  <div class="auth-box" id="authBox">
+    <button class="auth-close" onclick="closeAuth()">&#x2715;</button>
+    <div class="auth-tabs">
+      <div class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">Login</div>
+      <div class="auth-tab" id="tabRegister" onclick="switchAuthTab('register')">Register</div>
+    </div>
+    <!-- LOGIN -->
+    <div id="panelLogin">
+      <h2>Welcome back</h2>
+      <p class="auth-sub">Login to your ShopZone account</p>
+      <div class="auth-field"><label>Email Address</label><input type="email" id="loginEmail" placeholder="you@example.com" /></div>
+      <div class="auth-field"><label>Password</label><div class="pw-wrap"><input type="password" id="loginPw" placeholder="Your password" /><button class="pw-toggle" onclick="togglePw('loginPw',this)">&#128065;</button></div></div>
+      <div class="auth-error" id="loginError"></div>
+      <button class="auth-submit" onclick="doLogin()">Login to ShopZone</button>
+      <div class="auth-switch">No account? <a onclick="switchAuthTab('register')">Register now</a></div>
+    </div>
+    <!-- REGISTER -->
+    <div id="panelRegister" style="display:none">
+      <h2>Create Account</h2>
+      <p class="auth-sub">Join ShopZone — it's free!</p>
+      <div class="auth-field"><label>Full Name</label><input type="text" id="regName" placeholder="e.g. Ali Hassan" /></div>
+      <div class="auth-field"><label>Email Address</label><input type="email" id="regEmail" placeholder="you@example.com" /></div>
+      <div class="auth-field"><label>Phone Number</label><input type="tel" id="regPhone" placeholder="+92 300 0000000" /></div>
+      <div class="auth-field"><label>Password</label><div class="pw-wrap"><input type="password" id="regPw" placeholder="Min. 6 characters" oninput="checkStrength(this.value)" /><button class="pw-toggle" onclick="togglePw('regPw',this)">&#128065;</button></div><div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div><div class="strength-label" id="strengthLabel"></div></div>
+      <div class="auth-field"><label>Confirm Password</label><div class="pw-wrap"><input type="password" id="regPwConfirm" placeholder="Repeat password" /><button class="pw-toggle" onclick="togglePw('regPwConfirm',this)">&#128065;</button></div></div>
+      <div class="auth-error" id="regError"></div>
+      <button class="auth-submit" onclick="doRegister()">Create My Account</button>
+      <div class="auth-switch">Already registered? <a onclick="switchAuthTab('login')">Login</a></div>
+    </div>
+    <!-- SUCCESS -->
+    <div id="panelSuccess" style="display:none">
+      <div class="success-tick"><span class="tick">&#9989;</span><h2 style="margin-top:10px">Account Created!</h2><p id="successMsg">Welcome to ShopZone. You are now logged in.</p></div>
+      <button class="auth-submit" style="margin-top:20px" onclick="closeAuth()">Start Shopping</button>
+    </div>
+  </div>
+</div>
+
+  <script>
+// ── PRODUCT DATABASE ──────────────────────────────────────────────
+const allProducts = [
+  // ELECTRONICS
+  { id:1, name:"Sony WH-1000XM5 Headphones", cat:"electronics", sub:"audio", price:45000, oldPrice:55000, emoji:"🎧", badge:"Best Seller", desc:"Industry-leading noise cancellation with 30hr battery life. Crystal-clear calls and Alexa built-in.", sizes:["Black","Silver","Midnight Blue"], rating:4.8, reviews:[{u:"Ali H",r:5,t:"Amazing sound quality!"},{u:"Sara K",r:5,t:"Best headphones ever."}] },
+  { id:2, name:"Samsung Galaxy S24 Ultra", cat:"electronics", sub:"phones", price:280000, oldPrice:310000, emoji:"📱", badge:"New", desc:"200MP camera, 5000mAh battery, S-Pen included. The ultimate Android flagship.", sizes:["Titanium Black","Titanium Gray","Titanium Violet"], rating:4.9, reviews:[{u:"Usman M",r:5,t:"Best phone I've used."},{u:"Bilal A",r:4,t:"Great camera!"}] },
+  { id:3, name:"Dell XPS 15 Laptop", cat:"electronics", sub:"laptops", price:320000, oldPrice:360000, emoji:"💻", badge:"Top Pick", desc:"Intel i9, 32GB RAM, 1TB SSD, OLED display. Perfect for creators and professionals.", sizes:["Platinum Silver","Shadow Black"], rating:4.7, reviews:[{u:"Hamza R",r:5,t:"Blazing fast performance."}] },
+  { id:4, name:"Apple AirPods Pro 2", cat:"electronics", sub:"audio", price:62000, oldPrice:72000, emoji:"🎵", badge:"Sale", desc:"Adaptive Audio, personalized spatial sound. USB-C charging case.", sizes:["White"], rating:4.8, reviews:[{u:"Nadia S",r:5,t:"Worth every rupee!"}] },
+  { id:5, name:"GoPro Hero 12 Black", cat:"electronics", sub:"cameras", price:95000, oldPrice:110000, emoji:"📷", badge:"New", desc:"5.3K video, HyperSmooth 6.0, waterproof up to 10m. Capture life in stunning quality.", sizes:["Standard","Creator Edition"], rating:4.6, reviews:[{u:"Zaid K",r:5,t:"Perfect for vlogs."}] },
+
+  // SPORTS
+  { id:6, name:"Adidas Predator Football", cat:"sports", sub:"football", price:3500, oldPrice:4200, emoji:"⚽", badge:"Top Pick", desc:"FIFA approved match ball. Seamless surface for consistent flight. Size 5.", sizes:["Size 3","Size 4","Size 5"], rating:4.7, reviews:[{u:"Kamran J",r:5,t:"Great bounce and feel."}] },
+  { id:7, name:"Cricket Bat — English Willow", cat:"sports", sub:"cricket", price:8500, oldPrice:10000, emoji:"🏏", badge:"Best Seller", desc:"Grade A English Willow, full-size (SH). Pre-knocked and ready to play.", sizes:["Short Handle","Long Handle"], rating:4.9, reviews:[{u:"Bilal A",r:5,t:"Best bat I've ever used!"}] },
+  { id:8, name:"Nike Running Shoes", cat:"sports", sub:"footwear", price:12000, oldPrice:15000, emoji:"👟", badge:"Sale", desc:"Lightweight mesh upper, React foam cushioning. Ideal for long-distance runs.", sizes:["UK 7","UK 8","UK 9","UK 10","UK 11"], rating:4.6, reviews:[{u:"Farhan T",r:5,t:"So comfortable for running."}] },
+  { id:9, name:"Badminton Racket Pro", cat:"sports", sub:"badminton", price:4200, oldPrice:5500, emoji:"🏸", badge:"New", desc:"Carbon fibre frame, 80g lightweight. Ideal for intermediate to advanced players.", sizes:["Standard"], rating:4.5, reviews:[{u:"Ayesha N",r:4,t:"Great control and power."}] },
+
+  // CLOTHES — MEN
+  { id:10, name:"Men's Classic Polo Shirt", cat:"clothes", sub:"clothes-men", price:1800, oldPrice:2500, emoji:"👕", badge:"New", desc:"100% breathable cotton piqué. Perfect for casual and smart-casual outings.", sizes:["S","M","L","XL","XXL"], rating:4.5, reviews:[{u:"Omer F",r:5,t:"Great fit and fabric!"}] },
+  { id:11, name:"Men's Slim-Fit Chinos", cat:"clothes", sub:"clothes-men", price:3200, oldPrice:4000, emoji:"👖", badge:"Best Seller", desc:"Stretch twill fabric, modern slim fit. Available in multiple colours.", sizes:["28","30","32","34","36"], rating:4.6, reviews:[{u:"Hassan R",r:5,t:"Very comfortable trousers."}] },
+  { id:12, name:"Men's Leather Jacket", cat:"clothes", sub:"clothes-men", price:12500, oldPrice:16000, emoji:"🧥", badge:"Premium", desc:"Genuine lamb leather, quilted lining. Classic biker style that never goes out of fashion.", sizes:["S","M","L","XL"], rating:4.8, reviews:[{u:"Tariq S",r:5,t:"Looks stunning, warm too!"}] },
+  { id:13, name:"Men's Shalwar Kameez — Embroidered", cat:"clothes", sub:"clothes-men", price:4500, oldPrice:5800, emoji:"👘", badge:"Eid Special", desc:"Lawn fabric with intricate thread embroidery. Ideal for Eid, weddings and formal events.", sizes:["S","M","L","XL","XXL"], rating:4.9, reviews:[{u:"Asad K",r:5,t:"Perfect for Eid!"}] },
+
+  // CLOTHES — WOMEN
+  { id:14, name:"Women's Lawn Suit (3-Piece)", cat:"clothes", sub:"clothes-women", price:5500, oldPrice:7000, emoji:"👗", badge:"Sale", desc:"Printed lawn shirt, chiffon dupatta, cotton trouser. Stay cool and stylish all summer.", sizes:["XS","S","M","L","XL"], rating:4.7, reviews:[{u:"Maryam A",r:5,t:"Beautiful colours!"}] },
+  { id:15, name:"Women's Abaya — Premium", cat:"clothes", sub:"clothes-women", price:6800, oldPrice:8500, emoji:"🧕", badge:"Best Seller", desc:"Soft nida fabric, open front with buttons. Modest and elegant for all occasions.", sizes:["54","56","58","60","62"], rating:4.8, reviews:[{u:"Fatima Z",r:5,t:"So elegant and comfortable."}] },
+  { id:16, name:"Women's Handbag — Tote", cat:"clothes", sub:"clothes-women", price:3900, oldPrice:5200, emoji:"👜", badge:"New", desc:"Vegan leather with gold-tone hardware. Spacious interior with 3 pockets.", sizes:["Black","Brown","Beige"], rating:4.6, reviews:[{u:"Sana J",r:4,t:"Exactly as shown in photo."}] },
+
+  // CLOTHES — KIDS
+  { id:17, name:"Kids' Cartoon T-Shirt Set (3-Pack)", cat:"clothes", sub:"clothes-kids", price:2200, oldPrice:3000, emoji:"🎽", badge:"Value Pack", desc:"Soft jersey cotton, vibrant prints. Available in fun cartoon themes for ages 2–12.", sizes:["2-3Y","4-5Y","6-7Y","8-9Y","10-12Y"], rating:4.7, reviews:[{u:"Rania M",r:5,t:"Kids love them!"}] },
+  { id:18, name:"Kids' School Shoes", cat:"clothes", sub:"clothes-kids", price:2800, oldPrice:3500, emoji:"👞", badge:"School Season", desc:"Non-slip sole, easy velcro strap. Durable and comfortable for all-day wear.", sizes:["26","28","30","32","34"], rating:4.5, reviews:[{u:"Noor A",r:5,t:"Fit perfectly, great quality."}] },
+
+  // PETS — DOGS
+  { id:19, name:"Golden Retriever Puppy", cat:"pets", sub:"pets-dogs", price:25000, oldPrice:30000, emoji:"🐶", badge:"Adorable", desc:"3-month-old Golden Retriever, vaccinated & dewormed. Comes with health certificate.", sizes:["Male","Female"], rating:5.0, reviews:[{u:"Imran D",r:5,t:"Our family is in love!"}] },
+  { id:20, name:"Dog Food — Royal Canin 10kg", cat:"pets", sub:"pets-dogs", price:6500, oldPrice:7800, emoji:"🦴", badge:"Vet Approved", desc:"Balanced nutrition for adult dogs. Supports healthy skin, coat and digestion.", sizes:["Adult","Puppy","Senior"], rating:4.8, reviews:[{u:"Saima K",r:5,t:"My dog loves it!"}] },
+  { id:21, name:"Dog Collar & Leash Set", cat:"pets", sub:"pets-dogs", price:1200, oldPrice:1800, emoji:"🎀", badge:"Bestseller", desc:"Adjustable nylon collar with matching leash. Comfortable and durable for daily walks.", sizes:["Small","Medium","Large"], rating:4.6, reviews:[{u:"Talha M",r:5,t:"Good quality, nice colours."}] },
+
+  // PETS — CATS
+  { id:22, name:"Persian Kitten", cat:"pets", sub:"pets-cats", price:18000, oldPrice:22000, emoji:"🐱", badge:"Fluffy", desc:"Pure white Persian, 2 months old. Vaccinated & litter-trained. Very affectionate.", sizes:["Male","Female"], rating:5.0, reviews:[{u:"Hina B",r:5,t:"Absolutely beautiful!"}] },
+  { id:23, name:"Cat Food — Whiskas Pouch Pack", cat:"pets", sub:"pets-cats", price:850, oldPrice:1100, emoji:"🐟", badge:"New", desc:"Ocean fish flavour in jelly. Complete and balanced nutrition for adult cats.", sizes:["12-Pack","24-Pack","48-Pack"], rating:4.7, reviews:[{u:"Layla R",r:5,t:"My cat is obsessed!"}] },
+  { id:24, name:"Cat Scratching Post & Tree", cat:"pets", sub:"pets-cats", price:4500, oldPrice:6000, emoji:"🌲", badge:"Sale", desc:"Sisal rope post with plush perches and dangling toys. Keeps cats entertained for hours.", sizes:["60cm","90cm","120cm"], rating:4.5, reviews:[{u:"Sadia N",r:4,t:"Cat loves it!"}] },
+
+  // PETS — BIRDS
+  { id:25, name:"Love Bird Pair", cat:"pets", sub:"pets-birds", price:3500, oldPrice:4500, emoji:"🦜", badge:"Pair", desc:"Colourful, hand-tamed lovebird pair. Perfect starter birds, very social and playful.", sizes:["Green","Blue","Yellow"], rating:4.9, reviews:[{u:"Adnan H",r:5,t:"So chirpy and cute!"}] },
+  { id:26, name:"Bird Cage — Large Aviary", cat:"pets", sub:"pets-birds", price:8500, oldPrice:11000, emoji:"🏠", badge:"Spacious", desc:"Powder-coated steel, multiple perches and feeding stations. Suitable for parrots & lovebirds.", sizes:["Medium","Large","XL"], rating:4.6, reviews:[{u:"Rukhsar A",r:5,t:"Great quality cage!"}] },
+
+  // PETS — FISH
+  { id:27, name:"Aquarium Tank Set 60L", cat:"pets", sub:"pets-fish", price:12000, oldPrice:15000, emoji:"🐠", badge:"Complete Set", desc:"60-litre glass tank with LED lighting, filter, heater and décor included. Ready to fill and stock.", sizes:["60L","120L","200L"], rating:4.7, reviews:[{u:"Farida K",r:5,t:"Beautiful setup, easy to maintain."}] },
+  { id:28, name:"Goldfish (Pack of 5)", cat:"pets", sub:"pets-fish", price:800, oldPrice:1200, emoji:"🐟", badge:"Starter", desc:"Healthy, tank-raised goldfish. Ideal for beginners. Pack of 5 assorted colours.", sizes:["Small","Medium"], rating:4.8, reviews:[{u:"Mohsin T",r:5,t:"All arrived healthy!"}] },
+
+  // COMPUTER ACCESSORIES — INPUT DEVICES
+  { id:29, name:"Logitech MX Master 3S Mouse", cat:"accessories", sub:"acc-input", price:18500, oldPrice:22000, emoji:"🖱️", badge:"Best Seller", desc:"8K DPI sensor, near-silent clicks, MagSpeed scroll wheel. Works on any surface including glass.", sizes:["Graphite","Pale Grey","Midnight Black"], rating:4.9, reviews:[{u:"Rashid A",r:5,t:"Best mouse I have ever used!"},{u:"Hira K",r:5,t:"Smooth scrolling, great feel."}] },
+  { id:30, name:"Mechanical Keyboard — TKL RGB", cat:"accessories", sub:"acc-input", price:12000, oldPrice:15000, emoji:"⌨️", badge:"New", desc:"Tenkeyless layout, Cherry MX Red switches, per-key RGB lighting. Ideal for gaming and typing.", sizes:["Red Switch","Blue Switch","Brown Switch"], rating:4.7, reviews:[{u:"Saad F",r:5,t:"Typing feel is incredible."},{u:"Noman R",r:4,t:"Great build quality."}] },
+  { id:31, name:"Wireless Keyboard & Mouse Combo", cat:"accessories", sub:"acc-input", price:5500, oldPrice:7000, emoji:"🎹", badge:"Value Pick", desc:"2.4GHz wireless, 12-month battery life, quiet keys. Plug-and-play USB nano receiver.", sizes:["Black","White"], rating:4.5, reviews:[{u:"Amna B",r:5,t:"Perfect for office work."}] },
+  { id:32, name:"USB-C Hub 10-in-1", cat:"accessories", sub:"acc-input", price:6800, oldPrice:8500, emoji:"🔌", badge:"Must Have", desc:"HDMI 4K, 3x USB-A, SD/microSD, 100W PD charging, Ethernet. Slim aluminium body.", sizes:["Space Grey","Silver"], rating:4.6, reviews:[{u:"Zia H",r:5,t:"Turned my laptop into a desktop setup!"}] },
+
+  // COMPUTER ACCESSORIES — DISPLAYS
+  { id:33, name:"LG 27\" 4K IPS Monitor", cat:"accessories", sub:"acc-display", price:95000, oldPrice:115000, emoji:"🖥️", badge:"Top Pick", desc:"3840x2160 UHD, 99% sRGB, HDR400, USB-C 90W delivery. Crystal-clear visuals for creators.", sizes:["27 inch","32 inch"], rating:4.8, reviews:[{u:"Talal M",r:5,t:"Colours are stunning."},{u:"Bushra N",r:5,t:"Perfect for design work."}] },
+  { id:34, name:"Gaming Monitor 165Hz 24\"", cat:"accessories", sub:"acc-display", price:42000, oldPrice:52000, emoji:"📺", badge:"Gamer Pick", desc:"1ms response time, 165Hz refresh, FreeSync Premium. Competitive advantage in every frame.", sizes:["24 inch","27 inch"], rating:4.7, reviews:[{u:"Faizan K",r:5,t:"Zero motion blur — insane!"}] },
+  { id:35, name:"Webcam 4K Autofocus", cat:"accessories", sub:"acc-display", price:14500, oldPrice:18000, emoji:"📸", badge:"WFH Essential", desc:"4K 30fps or 1080p 60fps, dual stereo mics, AI-powered autofocus. Plug-and-play USB-A/C.", sizes:["Standard"], rating:4.6, reviews:[{u:"Madiha R",r:4,t:"Huge upgrade from built-in camera."}] },
+
+  // COMPUTER ACCESSORIES — STORAGE
+  { id:36, name:"Samsung 1TB Portable SSD T7", cat:"accessories", sub:"acc-storage", price:22000, oldPrice:27000, emoji:"💾", badge:"Fast", desc:"1050MB/s read speed, USB 3.2 Gen 2, shock-resistant metal body. Pocket-sized powerhouse.", sizes:["500GB","1TB","2TB"], rating:4.9, reviews:[{u:"Imad Q",r:5,t:"Transfer speeds are mind-blowing."},{u:"Sara L",r:5,t:"Tiny but incredibly fast."}] },
+  { id:37, name:"WD 4TB External Hard Drive", cat:"accessories", sub:"acc-storage", price:16000, oldPrice:19500, emoji:"🗄️", badge:"Best Value", desc:"USB 3.0, automatic backup software included. Reliable long-term storage for photos and videos.", sizes:["2TB","4TB","6TB"], rating:4.6, reviews:[{u:"Khalid W",r:5,t:"Great capacity for the price."}] },
+
+  // COMPUTER ACCESSORIES — NETWORKING
+  { id:38, name:"TP-Link WiFi 6 Router AX3000", cat:"accessories", sub:"acc-networking", price:18000, oldPrice:22000, emoji:"📡", badge:"Fast WiFi", desc:"AX3000 dual-band, OFDMA & MU-MIMO, covers 2500 sq ft. Future-proof your home network.", sizes:["AX3000","AX5400"], rating:4.7, reviews:[{u:"Asif R",r:5,t:"Network is lightning fast now."}] },
+  { id:39, name:"Cat 8 Ethernet Cable 10m", cat:"accessories", sub:"acc-networking", price:2200, oldPrice:3000, emoji:"🔗", badge:"Pro Grade", desc:"40Gbps, 2000MHz bandwidth, gold-plated RJ45 connectors. Ideal for gaming and server racks.", sizes:["3m","5m","10m","20m"], rating:4.8, reviews:[{u:"Naveed T",r:5,t:"No lag, rock-solid connection."}] },
+
+  // MACHINERY TOOLS — POWER TOOLS
+  { id:40, name:"Bosch Cordless Drill 18V", cat:"tools", sub:"tools-power", price:28000, oldPrice:34000, emoji:"🔩", badge:"Pro Grade", desc:"18V brushless motor, 2x 2.0Ah batteries, 13mm chuck, 25+1 torque settings. Comes in kit box.", sizes:["Basic Kit","Pro Kit (2 batteries)"], rating:4.8, reviews:[{u:"Zulfiqar M",r:5,t:"Powerful and lightweight."},{u:"Haroon B",r:5,t:"Best drill I have owned."}] },
+  { id:41, name:"Angle Grinder 850W", cat:"tools", sub:"tools-power", price:8500, oldPrice:11000, emoji:"⚙️", badge:"Heavy Duty", desc:"850W motor, 11,000 RPM, 115mm disc, safety guard included. Cuts metal, stone and tile with ease.", sizes:["115mm (4.5\")","125mm (5\")"], rating:4.6, reviews:[{u:"Tariq W",r:5,t:"Handles tough jobs without slowing down."}] },
+  { id:42, name:"Circular Saw 1400W", cat:"tools", sub:"tools-power", price:16500, oldPrice:20000, emoji:"🪚", badge:"Carpenter's Choice", desc:"1400W, 5500 RPM, 185mm blade, bevel cut 0–45°. Laser guide for precision cuts.", sizes:["185mm Blade","210mm Blade"], rating:4.7, reviews:[{u:"Shahid C",r:5,t:"Cuts through hardwood like butter."}] },
+  { id:43, name:"Rotary Hammer Drill SDS+ 800W", cat:"tools", sub:"tools-power", price:22000, oldPrice:27000, emoji:"🏗️", badge:"Industrial", desc:"800W, 3-mode (drill/hammer drill/chisel), SDS+ chuck, vibration control. Ideal for concrete and masonry.", sizes:["Standard","With Chisel Set"], rating:4.7, reviews:[{u:"Bashir A",r:5,t:"Drills through concrete with zero effort."}] },
+
+  // MACHINERY TOOLS — HAND TOOLS
+  { id:44, name:"Stanley 215-Piece Tool Kit", cat:"tools", sub:"tools-hand", price:12000, oldPrice:15500, emoji:"🧰", badge:"Complete Set", desc:"Chrome-vanadium sockets, spanners, screwdrivers, pliers and more in a blow-moulded case.", sizes:["99-Piece","215-Piece"], rating:4.8, reviews:[{u:"Waheed G",r:5,t:"Every tool you could ever need."},{u:"Rabia S",r:5,t:"Excellent quality for the price."}] },
+  { id:45, name:"Adjustable Wrench Set (3-Pack)", cat:"tools", sub:"tools-hand", price:3800, oldPrice:5000, emoji:"🔧", badge:"Bestseller", desc:"Cr-V steel, cushion-grip handles. Sizes: 6\", 8\", 10\". Rust and corrosion resistant finish.", sizes:["3-Pack (6\"+8\"+10\")","5-Pack"], rating:4.6, reviews:[{u:"Arshad P",r:5,t:"Solid build, great grip."}] },
+  { id:46, name:"Hacksaw with 10 Blades", cat:"tools", sub:"tools-hand", price:1800, oldPrice:2500, emoji:"🗡️", badge:"Value Pack", desc:"Heavy-duty aluminium frame, adjustable tension, 10 bi-metal replacement blades included.", sizes:["12 inch","Standard"], rating:4.5, reviews:[{u:"Naeem F",r:4,t:"Gets the job done, good value."}] },
+
+  // MACHINERY TOOLS — MEASURING
+  { id:47, name:"Digital Laser Distance Meter 60m", cat:"tools", sub:"tools-measure", price:7500, oldPrice:9500, emoji:"📏", badge:"Precision", desc:"±1.5mm accuracy up to 60m, backlit display, area/volume calculation, bubble level included.", sizes:["40m Range","60m Range","100m Range"], rating:4.8, reviews:[{u:"Muzammil H",r:5,t:"Incredibly accurate, saves so much time."}] },
+  { id:48, name:"Digital Vernier Calliper 150mm", cat:"tools", sub:"tools-measure", price:2500, oldPrice:3500, emoji:"📐", badge:"Engineer's Pick", desc:"Stainless steel, 0.01mm resolution, large LCD display, auto-off. Measures inside, outside and depth.", sizes:["150mm","200mm","300mm"], rating:4.7, reviews:[{u:"Irfan T",r:5,t:"Precise and well-built."}] },
+  { id:49, name:"Spirit Level Set 3-Piece", cat:"tools", sub:"tools-measure", price:3200, oldPrice:4200, emoji:"🛠️", badge:"Must Have", desc:"Magnetic base, aluminium body, shock-resistant vials. Sizes: 24\", 48\", 72\". Essential for construction.", sizes:["3-Piece Set","5-Piece Set"], rating:4.6, reviews:[{u:"Adeel K",r:5,t:"Dead accurate every time."}] },
+];
+
+// ── STATE ──────────────────────────────────────────────
+let currentFilter = 'all';
+let visibleCount = 8;
+let currentProduct = null;
+let currentQty = 1;
+let cart = [];
+
+// ── HELPERS ──────────────────────────────────────────────
+function scrollToSec(id){ document.getElementById(id)?.scrollIntoView({behavior:'smooth'}); }
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2800);
+}
+
+function stars(r){
+  return '★'.repeat(Math.floor(r)) + (r%1>=0.5?'½':'') + '☆'.repeat(5-Math.ceil(r));
+}
+
+// ── SUB-FILTER TOGGLES ──────────────────────────────────
+function toggleSubFilters(cat){
+  document.getElementById('clothesSubFilters').style.display = cat==='clothes' ? 'inline-flex' : 'none';
+  document.getElementById('petsSubFilters').style.display = cat==='pets' ? 'inline-flex' : 'none';
+  document.getElementById('accessoriesSubFilters').style.display = cat==='accessories' ? 'inline-flex' : 'none';
+  document.getElementById('toolsSubFilters').style.display = cat==='tools' ? 'inline-flex' : 'none';
+}
+
+// ── FILTER ──────────────────────────────────────────────
+function filterProducts(cat, e){
+  currentFilter = cat;
+  visibleCount = 8;
+  toggleSubFilters(cat);
+
+  // highlight button
+  if(e && e.target){
+    document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+    e.target.classList.add('active');
+  }
+  renderGrid();
+}
+
+function getFiltered(){
+  if(currentFilter==='all') return allProducts;
+  // sub-filter (e.g. clothes-men, pets-cats)
+  if(currentFilter.includes('-')) return allProducts.filter(p=>p.sub===currentFilter);
+  return allProducts.filter(p=>p.cat===currentFilter);
+}
+
+function renderGrid(){
+  const grid = document.getElementById('productGrid');
+  const filtered = getFiltered();
+  const slice = filtered.slice(0, visibleCount);
+  grid.innerHTML = slice.map(p=>`
+    <div class="product-card" onclick="openModal(${p.id})">
+      <div class="product-img">${p.emoji}</div>
+      <div class="product-info">
+        <span class="product-badge">${p.badge}</span>
+        <h3 class="product-name">${p.name}</h3>
+        <div class="product-price">PKR ${p.price.toLocaleString()}</div>
+        ${p.oldPrice?`<div class="product-old-price">PKR ${p.oldPrice.toLocaleString()}</div>`:''}
+        <div class="product-rating">${stars(p.rating)} (${p.rating})</div>
+        <button class="btn-primary add-btn" onclick="event.stopPropagation();addToCart(${p.id})">Add to Cart</button>
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('loadMoreBtn').style.display = visibleCount >= filtered.length ? 'none' : 'block';
+}
+
+function loadMore(){ visibleCount += 8; renderGrid(); }
+
+// ── MODAL ──────────────────────────────────────────────
+function openModal(id){
+  const p = allProducts.find(x=>x.id===id);
+  if(!p) return;
+  currentProduct = p; currentQty = 1;
+  document.getElementById('modalImg').textContent = p.emoji;
+  document.getElementById('modalBadge').textContent = p.badge;
+  document.getElementById('modalName').textContent = p.name;
+  document.getElementById('modalPrice').textContent = 'PKR '+p.price.toLocaleString();
+  document.getElementById('modalOldPrice').textContent = p.oldPrice?'PKR '+p.oldPrice.toLocaleString():'';
+  document.getElementById('modalDesc').textContent = p.desc;
+  document.getElementById('modalRating').textContent = stars(p.rating)+' '+p.rating+'/5';
+  document.getElementById('qtyDisplay').textContent = 1;
+  const sel = document.getElementById('sizeSelect');
+  sel.innerHTML = (p.sizes||[]).map(s=>`<option>${s}</option>`).join('');
+  document.getElementById('modalSizeWrap').style.display = p.sizes?.length ? 'block' : 'none';
+  document.getElementById('modalReviews').innerHTML = (p.reviews||[]).map(r=>`
+    <div class="review-item"><strong>${r.u}</strong> ${'★'.repeat(r.r)} <p>${r.t}</p></div>
+  `).join('');
+  document.getElementById('modalOverlay').style.display='flex';
+  document.body.style.overflow='hidden';
+}
+
+function closeModal(){
+  document.getElementById('modalOverlay').style.display='none';
+  document.body.style.overflow='';
+}
+
+function changeQty(d){
+  currentQty = Math.max(1, currentQty+d);
+  document.getElementById('qtyDisplay').textContent = currentQty;
+}
+
+function addToCartFromModal(){
+  if(!currentProduct) return;
+  const size = document.getElementById('sizeSelect').value;
+  addToCartItem(currentProduct, currentQty, size);
+  closeModal();
+}
+
+// ── CART ──────────────────────────────────────────────
+function addToCart(id){
+  const p = allProducts.find(x=>x.id===id);
+  if(p) addToCartItem(p,1,p.sizes?.[0]||'');
+}
+
+function addToCartItem(p, qty, size){
+  const key = p.id+'-'+size;
+  const ex = cart.find(c=>c.key===key);
+  if(ex) ex.qty += qty;
+  else cart.push({key, id:p.id, name:p.name, emoji:p.emoji, price:p.price, size, qty});
+  updateCartUI();
+  showToast('✅ '+p.name+' added to cart!');
+}
+
+function updateCartUI(){
+  const total = cart.reduce((s,c)=>s+c.price*c.qty, 0);
+  document.getElementById('cartCount').textContent = cart.reduce((s,c)=>s+c.qty,0);
+  document.getElementById('cartTotal').textContent = 'PKR '+total.toLocaleString();
+  document.getElementById('cartItems').innerHTML = cart.length
+    ? cart.map(c=>`
+      <div class="cart-item">
+        <span class="cart-emoji">${c.emoji}</span>
+        <div class="cart-item-info">
+          <div class="cart-item-name">${c.name}${c.size?' ('+c.size+')':''}</div>
+          <div class="cart-item-price">PKR ${(c.price*c.qty).toLocaleString()} × ${c.qty}</div>
+        </div>
+        <button class="remove-btn" onclick="removeFromCart('${c.key}')">✕</button>
+      </div>
+    `).join('')
+    : '<p class="empty-cart">Your cart is empty.</p>';
+}
+
+function removeFromCart(key){
+  cart = cart.filter(c=>c.key!==key);
+  updateCartUI();
+}
+
+function toggleCart(){
+  const s = document.getElementById('cartSidebar');
+  s.classList.toggle('open');
+}
+
+// ── CHECKOUT ──────────────────────────────────────────────
+function openCheckout(){
+  if(!cart.length){ showToast('⚠️ Cart is empty!'); return; }
+  toggleCart();
+  const total = cart.reduce((s,c)=>s+c.price*c.qty,0);
+  document.getElementById('checkoutSummary').innerHTML =
+    cart.map(c=>`<div>${c.emoji} ${c.name} × ${c.qty} — PKR ${(c.price*c.qty).toLocaleString()}</div>`).join('')
+    + `<div class="checkout-total">Total: PKR ${total.toLocaleString()}</div>`;
+  document.getElementById('checkoutOverlay').style.display='flex';
+}
+
+function closeCheckout(){ document.getElementById('checkoutOverlay').style.display='none'; }
+
+function placeOrder(){
+  const name=document.getElementById('cName').value.trim();
+  const phone=document.getElementById('cPhone').value.trim();
+  const addr=document.getElementById('cAddress').value.trim();
+  if(!name||!phone||!addr){ showToast('⚠️ Please fill all fields.'); return; }
+  closeCheckout();
+  cart = []; updateCartUI();
+  showToast('🎉 Order placed! We will contact you shortly.');
+}
+
+// ── SEARCH ──────────────────────────────────────────────
+function searchProducts(){
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  if(!q) return;
+  currentFilter = 'search:'+q; visibleCount = 50;
+  toggleSubFilters('');
+  const grid = document.getElementById('productGrid');
+  const results = allProducts.filter(p=>p.name.toLowerCase().includes(q)||p.desc.toLowerCase().includes(q));
+  if(!results.length){ grid.innerHTML='<p class="empty-cart" style="grid-column:1/-1;padding:2rem">No products found for "'+q+'"</p>'; return; }
+  currentFilter = 'all';
+  const orig = getFiltered;
+  grid.innerHTML = results.slice(0,visibleCount).map(p=>`
+    <div class="product-card" onclick="openModal(${p.id})">
+      <div class="product-img">${p.emoji}</div>
+      <div class="product-info">
+        <span class="product-badge">${p.badge}</span>
+        <h3 class="product-name">${p.name}</h3>
+        <div class="product-price">PKR ${p.price.toLocaleString()}</div>
+        ${p.oldPrice?`<div class="product-old-price">PKR ${p.oldPrice.toLocaleString()}</div>`:''}
+        <div class="product-rating">${stars(p.rating)} (${p.rating})</div>
+        <button class="btn-primary add-btn" onclick="event.stopPropagation();addToCart(${p.id})">Add to Cart</button>
+      </div>
+    </div>
+  `).join('');
+  scrollToSec('products');
+}
+
+document.getElementById('searchInput').addEventListener('keydown',e=>{ if(e.key==='Enter') searchProducts(); });
+
+// ── AUTH ──────────────────────────────────────────────
+let currentUser = null;
+
+function loadUsers(){ try{ return JSON.parse(localStorage.getItem('sz_users')||'[]'); }catch(e){ return []; } }
+function saveUsers(u){ localStorage.setItem('sz_users', JSON.stringify(u)); }
+function saveSession(u){ localStorage.setItem('sz_session', JSON.stringify(u)); }
+function clearSession(){ localStorage.removeItem('sz_session'); }
+function loadSession(){ try{ return JSON.parse(localStorage.getItem('sz_session')||'null'); }catch(e){ return null; } }
+
+function openAuth(tab){
+  document.getElementById('authOverlay').classList.add('open');
+  switchAuthTab(tab||'login');
+  clearAuthErrors();
+}
+function closeAuth(){
+  document.getElementById('authOverlay').classList.remove('open');
+  clearAuthErrors();
+}
+document.getElementById('authOverlay').addEventListener('click', function(e){ if(e.target===this) closeAuth(); });
+
+function switchAuthTab(tab){
+  document.getElementById('panelLogin').style.display = tab==='login' ? 'block' : 'none';
+  document.getElementById('panelRegister').style.display = tab==='register' ? 'block' : 'none';
+  document.getElementById('panelSuccess').style.display = 'none';
+  document.getElementById('tabLogin').classList.toggle('active', tab==='login');
+  document.getElementById('tabRegister').classList.toggle('active', tab==='register');
+  clearAuthErrors();
+}
+
+function clearAuthErrors(){
+  ['loginError','regError'].forEach(id=>{ const el=document.getElementById(id); el.textContent=''; el.classList.remove('show'); });
+}
+function showError(id, msg){ const el=document.getElementById(id); el.textContent=msg; el.classList.add('show'); }
+
+function togglePw(inputId, btn){
+  const inp = document.getElementById(inputId);
+  const show = inp.type==='password';
+  inp.type = show ? 'text' : 'password';
+  btn.textContent = show ? '🙈' : '👁️';
+}
+
+function checkStrength(pw){
+  const fill = document.getElementById('strengthFill');
+  const label = document.getElementById('strengthLabel');
+  if(!pw){ fill.style.width='0'; label.textContent=''; return; }
+  let score = 0;
+  if(pw.length>=6) score++;
+  if(pw.length>=10) score++;
+  if(/[A-Z]/.test(pw)) score++;
+  if(/[0-9]/.test(pw)) score++;
+  if(/[^A-Za-z0-9]/.test(pw)) score++;
+  const levels = [{w:'20%',c:'#e74c3c',t:'Weak'},{w:'40%',c:'#e67e22',t:'Fair'},{w:'60%',c:'#f1c40f',t:'Good'},{w:'80%',c:'#2ecc71',t:'Strong'},{w:'100%',c:'#27ae60',t:'Very Strong'}];
+  const lv = levels[Math.min(score,5)-1] || levels[0];
+  fill.style.width=lv.w; fill.style.background=lv.c; label.textContent=lv.t; label.style.color=lv.c;
+}
+
+function doRegister(){
+  const name = document.getElementById('regName').value.trim();
+  const email = document.getElementById('regEmail').value.trim().toLowerCase();
+  const phone = document.getElementById('regPhone').value.trim();
+  const pw = document.getElementById('regPw').value;
+  const pw2 = document.getElementById('regPwConfirm').value;
+  if(!name||!email||!phone||!pw||!pw2){ showError('regError','Please fill in all fields.'); return; }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ showError('regError','Please enter a valid email address.'); return; }
+  if(pw.length<6){ showError('regError','Password must be at least 6 characters.'); return; }
+  if(pw!==pw2){ showError('regError','Passwords do not match.'); return; }
+  const users = loadUsers();
+  if(users.find(u=>u.email===email)){ showError('regError','An account with this email already exists.'); return; }
+  const user = { name, email, phone, pw, created: new Date().toISOString() };
+  users.push(user);
+  saveUsers(users);
+  currentUser = user;
+  saveSession(user);
+  document.getElementById('successMsg').textContent = 'Welcome, '+name+'! Your ShopZone account is ready.';
+  document.getElementById('panelRegister').style.display='none';
+  document.getElementById('panelSuccess').style.display='block';
+  document.getElementById('tabLogin').classList.add('active');
+  document.getElementById('tabRegister').classList.remove('active');
+  updateAuthUI();
+}
+
+function doLogin(){
+  const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+  const pw = document.getElementById('loginPw').value;
+  if(!email||!pw){ showError('loginError','Please enter your email and password.'); return; }
+  const users = loadUsers();
+  const user = users.find(u=>u.email===email && u.pw===pw);
+  if(!user){ showError('loginError','Incorrect email or password.'); return; }
+  currentUser = user;
+  saveSession(user);
+  updateAuthUI();
+  closeAuth();
+  showToast('Welcome back, '+user.name+'!');
+}
+
+function doLogout(){
+  currentUser = null;
+  clearSession();
+  updateAuthUI();
+  showToast('You have been logged out.');
+}
+
+function updateAuthUI(){
+  const area = document.getElementById('authArea');
+  if(currentUser){
+    const initials = currentUser.name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+    area.innerHTML = '<div class="user-menu"><div class="user-avatar" title="'+currentUser.name+'">'+initials+'</div><span class="user-name">'+currentUser.name.split(' ')[0]+'</span><button class="btn-logout" onclick="doLogout()">Logout</button></div>';
+  } else {
+    area.innerHTML = '<div class="auth-btns"><button class="btn-login" onclick="openAuth(\'login\')">Login</button><button class="btn-register" onclick="openAuth(\'register\')">Register</button></div>';
+  }
+}
+
+// restore session on page load
+(function(){ currentUser = loadSession(); if(currentUser) updateAuthUI(); })();
+
+// ── INIT ──────────────────────────────────────────────
+renderGrid();
+  </script>
+</body>
+</html>
