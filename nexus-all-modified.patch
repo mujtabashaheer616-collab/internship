@@ -1,0 +1,106 @@
+diff --git a/src/App.tsx b/src/App.tsx
+index 51b12d8..916c040 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -26,6 +26,8 @@ import { DocumentsPage } from './pages/documents/DocumentsPage';
+ import { SettingsPage } from './pages/settings/SettingsPage';
+ import { HelpPage } from './pages/help/HelpPage';
+ import { DealsPage } from './pages/deals/DealsPage';
++import { CalendarPage } from './pages/calendar/CalendarPage';
++import { VideoCallPage } from './pages/video-call/VideoCallPage';
+ 
+ // Chat Pages
+ import { ChatPage } from './pages/chat/ChatPage';
+@@ -84,6 +86,14 @@ function App() {
+             <Route index element={<DealsPage />} />
+           </Route>
+           
++          <Route path="/calendar" element={<DashboardLayout />}>
++            <Route index element={<CalendarPage />} />
++          </Route>
++          
++          <Route path="/call" element={<DashboardLayout />}>
++            <Route path=":peerId" element={<VideoCallPage />} />
++          </Route>
++          
+           {/* Chat Routes */}
+           <Route path="/chat" element={<DashboardLayout />}>
+             <Route index element={<ChatPage />} />
+diff --git a/src/components/layout/Sidebar.tsx b/src/components/layout/Sidebar.tsx
+index 842c11d..f7df137 100644
+--- a/src/components/layout/Sidebar.tsx
++++ b/src/components/layout/Sidebar.tsx
+@@ -3,7 +3,7 @@ import { NavLink } from 'react-router-dom';
+ import { useAuth } from '../../context/AuthContext';
+ import { 
+   Home, Building2, CircleDollarSign, Users, MessageCircle, 
+-  Bell, FileText, Settings, HelpCircle
++  Bell, FileText, Settings, HelpCircle, CalendarDays
+ } from 'lucide-react';
+ 
+ interface SidebarItemProps {
+@@ -41,6 +41,7 @@ export const Sidebar: React.FC = () => {
+     { to: '/profile/entrepreneur/' + user.id, icon: <Building2 size={20} />, text: 'My Startup' },
+     { to: '/investors', icon: <CircleDollarSign size={20} />, text: 'Find Investors' },
+     { to: '/messages', icon: <MessageCircle size={20} />, text: 'Messages' },
++    { to: '/calendar', icon: <CalendarDays size={20} />, text: 'Calendar' },
+     { to: '/notifications', icon: <Bell size={20} />, text: 'Notifications' },
+     { to: '/documents', icon: <FileText size={20} />, text: 'Documents' },
+   ];
+@@ -50,6 +51,7 @@ export const Sidebar: React.FC = () => {
+     { to: '/profile/investor/' + user.id, icon: <CircleDollarSign size={20} />, text: 'My Portfolio' },
+     { to: '/entrepreneurs', icon: <Users size={20} />, text: 'Find Startups' },
+     { to: '/messages', icon: <MessageCircle size={20} />, text: 'Messages' },
++    { to: '/calendar', icon: <CalendarDays size={20} />, text: 'Calendar' },
+     { to: '/notifications', icon: <Bell size={20} />, text: 'Notifications' },
+     { to: '/deals', icon: <FileText size={20} />, text: 'Deals' },
+   ];
+diff --git a/src/types/index.ts b/src/types/index.ts
+index 02212bb..404e810 100644
+--- a/src/types/index.ts
++++ b/src/types/index.ts
+@@ -68,6 +68,44 @@ export interface Document {
+   ownerId: string;
+ }
+ 
++export type MeetingStatus = 'pending' | 'accepted' | 'declined';
++
++export type ChamberDocStatus = 'draft' | 'in_review' | 'signed';
++
++export interface ChamberDocument {
++  id: string;
++  name: string;
++  fileType: string; // e.g. 'pdf', 'docx'
++  size: string;
++  uploadedAt: string;
++  ownerId: string;
++  status: ChamberDocStatus;
++  fileUrl: string; // object URL for preview
++  signatureDataUrl?: string;
++}
++
++
++export interface AvailabilitySlot {
++  id: string;
++  userId: string;
++  date: string; // YYYY-MM-DD
++  startTime: string; // HH:mm
++  endTime: string; // HH:mm
++}
++
++export interface MeetingRequest {
++  id: string;
++  slotId: string;
++  requesterId: string;
++  hostId: string;
++  date: string; // YYYY-MM-DD
++  startTime: string; // HH:mm
++  endTime: string; // HH:mm
++  topic: string;
++  status: MeetingStatus;
++  createdAt: string;
++}
++
+ export interface AuthContextType {
+   user: User | null;
+   login: (email: string, password: string, role: UserRole) => Promise<void>;
